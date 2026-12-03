@@ -29,6 +29,10 @@ are binding for the Studio chat. Work from the assets already in this folder.
    feature counts as progress.
 5. After the milestone: MP4 export for full episodes, real project save, sound-cue
    mixing — in that order.
+6. **Script Room has TWO modes, both fully working:** (a) Manual — the owner writes
+   or pastes his own script and it goes straight to the timeline (no key needed);
+   (b) AI — generate a script from an idea (uses the connected Gemini key).
+   Manual is the primary path; AI is a helper, never a replacement for it.
 
 ## Reporting
 After each real milestone, write `REPORT.md` in this folder: what was built, the
