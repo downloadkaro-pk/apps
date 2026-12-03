@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; media-src 'self' blob:; img-src 'self' blob: data:" />
+  <title>STUDIO — 3D Animation Studio (Sample)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="editor" id="editor">
+
+    <!-- ===== Top bar ===== -->
+    <header class="ed-top">
+      <div class="ed-brand">
+        <span class="ed-mark" aria-hidden="true">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </span>
+        <span class="ed-word">STUDIO</span>
+      </div>
+      <div class="ed-proj">
+        <span>Project:</span><b id="projectName">Naya Episode</b><span class="dirty" id="dirtyDot" title="Unsaved changes"></span>
+      </div>
+      <div class="ed-top-right">
+        <span class="engine-pill" id="enginePill"><i></i>Engine: Running</span>
+        <button class="ed-btn" id="saveBtn" type="button">Save</button>
+        <button class="ed-btn" id="generateBtn" type="button">Generate <span class="sub">· Banana</span></button>
+        <button class="ed-btn primary" id="exportBtn" type="button">Export</button>
+      </div>
+    </header>
+
+    <!-- ===== Workspace ===== -->
+    <div class="ed-work">
+
+      <!-- LEFT : Media pool -->
+      <aside class="ed-panel ed-left">
+        <div class="ed-p-head">Media Pool — Gallery <span class="cnt" id="poolCount">…</span></div>
+        <div class="pool" id="mediaPool"><!-- bins + items JS se bante hain (gallery-data/*.json) --></div>
+
+        <div class="ed-p-head script-head">Script <span class="cap-sub">(har line = naya scene)</span></div>
+        <div class="script-panel">
+          <textarea id="scriptBox" spellcheck="false" aria-label="Episode script"></textarea>
+          <div class="script-actions">
+            <button class="ed-btn" id="parseBtn" type="button">Parse Script</button>
+            <button class="ed-btn" id="genLineBtn" type="button" disabled>Generate Line Voice</button>
+          </div>
+          <div class="script-status" id="scriptStatus">Script likhein, Parse dabayein — scenes timeline par aa jayenge.</div>
+        </div>
+      </aside>
+
+      <!-- CENTER : Preview -->
+      <main class="ed-panel ed-center">
+        <div class="preview">
+          <canvas id="sceneCanvas" width="640" height="360" aria-label="Preview — Scene 3, night river"></canvas>
+          <span class="tc-overlay" id="tcOverlay">00:00:00:00</span>
+          <span class="res-tag">720p</span>
+          <span class="scene-tag" id="sceneTag">Scene 1</span>
+        </div>
+        <div class="transport">
+          <span class="tc"><span id="tcNow">00:00:00:00</span> <span class="tc-total" id="tcTotal">/ 00:00:00:00</span></span>
+          <div class="tbtns">
+            <button class="tbtn" id="prevBtn" type="button" title="Start par jao">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2.5v14H6zM19 5v14L9.5 12z"/></svg>
+            </button>
+            <button class="tbtn play" id="playBtn" type="button" title="Play / Pause">
+              <svg id="playIcon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              <svg id="pauseIcon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+            </button>
+            <button class="tbtn" id="nextBtn" type="button" title="Aakhir par jao">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 5H18v14h-2.5zM5 5v14l9.5-7z"/></svg>
+            </button>
+          </div>
+          <span class="vol-mini" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/><path d="M16.5 9a4.2 4.2 0 0 1 0 6"/></svg>
+            <span class="bar"><i></i></span>
+          </span>
+        </div>
+      </main>
+
+      <!-- RIGHT : Inspector -->
+      <aside class="ed-panel ed-right">
+        <div class="ed-p-head">Inspector — Controls</div>
+        <div class="insp">
+
+          <section class="insp-grp" id="selectedGrp">
+            <div class="grp-cap">Selected Item <span class="cap-sub">(Chuna hua)</span></div>
+            <div class="sel-card">
+              <div class="sel-thumb" id="selThumb"></div>
+              <div class="sel-meta">
+                <div class="sel-name" id="selName">014_SOUND_Dastak</div>
+                <div class="sel-type" id="selType">Sound · SFX</div>
+              </div>
+            </div>
+            <dl class="sel-fields" id="selFields"></dl>
+          </section>
+
+          <section class="insp-grp">
+            <div class="grp-cap">Scene</div>
+            <div class="select-box"><span class="nm" id="sceneName">—</span>
+              <svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+            </div>
+          </section>
+
+          <section class="insp-grp">
+            <div class="grp-cap">Language <span class="cap-sub">(Zubaan)</span></div>
+            <div class="lang-grid" id="langGrid">
+              <button class="lang sel" type="button">Hindi</button>
+              <button class="lang" type="button">English</button>
+              <button class="lang" type="button">Spanish</button>
+              <button class="lang" type="button">Arabic</button>
+              <button class="lang" type="button">Portuguese</button>
+              <button class="lang" type="button">Indonesian</button>
+            </div>
+          </section>
+
+          <section class="insp-grp">
+            <div class="grp-cap">Voice <span class="cap-sub">(Awaz)</span></div>
+            <div class="select-box"><span class="nm" id="voiceName">Madhur — Narrator</span>
+              <svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+            </div>
+            <div class="slider-row"><span>Volume</span>
+              <input class="slider-input" id="volSlider" type="range" min="0" max="100" value="78" />
+              <span class="val" id="volVal">78</span>
+            </div>
+            <div class="slider-row"><span>Speed</span>
+              <input class="slider-input" id="speedSlider" type="range" min="-50" max="50" value="-15" />
+              <span class="val" id="speedVal">−15%</span>
+            </div>
+            <div class="slider-row"><span>Pitch</span>
+              <input class="slider-input" id="pitchSlider" type="range" min="-10" max="10" value="0" />
+              <span class="val" id="pitchVal">+0</span>
+            </div>
+          </section>
+
+          <section class="insp-grp">
+            <div class="grp-cap">Effects</div>
+            <label class="tog-row">Rain <span class="cap-sub">(Barish)</span>
+              <input type="checkbox" class="tog-input" id="fxRain" checked /><span class="tog"></span>
+            </label>
+            <label class="tog-row">Fog <span class="cap-sub">(Dhund)</span>
+              <input type="checkbox" class="tog-input" id="fxFog" checked /><span class="tog"></span>
+            </label>
+            <label class="tog-row">Scream Sounds <span class="cap-sub">(Cheekh)</span>
+              <input type="checkbox" class="tog-input" id="fxScream" checked /><span class="tog"></span>
+            </label>
+            <label class="tog-row">Background Music
+              <input type="checkbox" class="tog-input" id="fxMusic" /><span class="tog"></span>
+            </label>
+          </section>
+
+        </div>
+      </aside>
+    </div>
+
+    <!-- ===== Timeline ===== -->
+    <section class="ed-tl">
+      <div class="tl-head">Timeline <span class="proj" id="tlProjName">— Sequence 01</span>
+        <span class="zoom">−<span class="bar"><i></i></span>+</span>
+      </div>
+      <div class="tl-body" id="tlBody">
+        <div class="tl-row ruler-row">
+          <div class="tl-label"><span class="tt">TC</span></div>
+          <div class="tl-lane"><div class="ruler-nums" id="rulerNums">
+            <span>00:00</span><span>00:02</span><span>00:04</span><span>00:06</span><span>00:08</span><span>00:10</span><span>00:12</span>
+          </div></div>
+        </div>
+
+        <div class="tl-row">
+          <div class="tl-label"><span class="tt">V1<small>Video · Scenes</small></span></div>
+          <div class="tl-lane" data-track="V1" id="laneV1"></div>
+        </div>
+
+        <div class="tl-row">
+          <div class="tl-label"><span class="tt">A1<small>Voice · Lines</small></span></div>
+          <div class="tl-lane" data-track="A1" id="laneA1"></div>
+        </div>
+
+        <div class="tl-row">
+          <div class="tl-label"><span class="tt">A2<small>Sounds · Bank</small></span></div>
+          <div class="tl-lane" data-track="A2" id="laneA2"></div>
+        </div>
+
+        <div class="tl-row">
+          <div class="tl-label"><span class="tt">T1<small>Captions · Roman</small></span></div>
+          <div class="tl-lane" data-track="T1" id="laneT1"></div>
+        </div>
+
+        <div class="playhead" id="playhead"></div>
+      </div>
+    </section>
+
+    <!-- ===== Status strip ===== -->
+    <footer class="ed-status">
+      <span class="st-item"><i class="dot ok"></i>Self-contained · Single app</span>
+      <span class="st-item" id="galleryCount">Gallery: …</span>
+      <span class="st-item" id="soundCount">Sound Bank: …</span>
+      <span class="st-item st-right" id="statusMsg">Engine jod raha hai…</span>
+    </footer>
+  </div>
+
+  <!-- ===== Live Progress overlay (Generate / Export) ===== -->
+  <div class="progress-overlay" id="progressOverlay" hidden>
+    <div class="progress-card" role="dialog" aria-modal="true" aria-labelledby="pgTitle">
+      <div class="pg-head">
+        <h2 id="pgTitle">Generating Video</h2>
+        <span class="pg-sub" id="pgSubtitle">Video ban raha hai…</span>
+      </div>
+      <div class="pg-big"><span id="pgPct">0</span><span class="pg-pct-sign">%</span></div>
+      <div class="pg-bar"><i id="pgBarFill"></i></div>
+      <div class="pg-meta">
+        <span id="pgStage">Stage: Tayyari</span>
+        <span id="pgEta">Time left: —</span>
+      </div>
+      <ul class="pg-steps" id="pgSteps"></ul>
+      <div class="pg-actions">
+        <button class="ed-btn" id="pgCancel" type="button">Cancel</button>
+        <button class="ed-btn primary" id="pgClose" type="button" hidden>Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="scene-engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
